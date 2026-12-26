@@ -4504,7 +4504,7 @@ function createStage(canvas, assets, opt = {}) {
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying float vHy;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvHy=position.y;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vHy;').replace('#include <opaque_fragment>', 'outgoingLight*=smoothstep(-.066,-.012,vHy);\n#include <opaque_fragment>');
   };
-  const hand = new T.Group(), handMesh = new T.Mesh(handG, handM); hand.add(handMesh); hand.scale.setScalar(14.5); stage.add(hand);
+  const hand = new T.Group(), handMesh = new T.Mesh(handG, handM); hand.add(handMesh); hand.scale.setScalar(14.5); const grip = new T.Group(); stage.add(grip); grip.add(hand); // Hand und CD haengen fest zusammen, so rutscht nie etwas durch
   const cdTex = (() => {
     const c = document.createElement('canvas'); c.width = c.height = 1024; const x = c.getContext('2d'); x.translate(512, 512); x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle';
     const ring = (txt, r, px) => { x.font = `${px}px Sektor, sans-serif`; let w = 0; const ws = [...txt].map(ch => x.measureText(ch).width); w = ws.reduce((a, b) => a + b, 0); let a = 0; const k = 6.28318 / w; [...txt].forEach((ch, i) => { a += ws[i] / 2 * k; x.save(); x.rotate(a); x.translate(0, -r); x.fillText(ch, 0, 0); x.restore(); a += ws[i] / 2 * k; }); };
@@ -4526,7 +4526,9 @@ function createStage(canvas, assets, opt = {}) {
       c*=.94+.06*sin(r*120.);gl_FragColor=vec4(c,a);
     }`});
   cdM.extensions = {}; const cd = new T.Group(), disc = new T.Mesh(new T.PlaneGeometry(2, 2), cdM); cd.add(disc);
-  const HR = opt.hr ?? -.12, CD = opt.cd || { y: -.02, z: .62, r: -.34 }, cdR = .8; cd.scale.setScalar(cdR); stage.add(cd);
+  const cdR = .78, CD = opt.cd || [-.162, -.019, .62, -.34, .724], GY = opt.gy ?? -.2; cd.scale.setScalar(cdR); grip.add(cd);
+  hand.position.set(0, -.62, 0); hand.rotation.set(.1, -.12, .05); cd.rotation.set(CD[3], CD[4], .16); // berechnet: Daumen vor dem Rand, Finger dahinter, kein Schnitt
+  const cdPos = new V3(CD[0], CD[1], CD[2]), cdUp = new V3(-.523, .853, 0).applyEuler(cd.rotation), cdVor = new V3(0, 0, 1).applyEuler(cd.rotation);
   const halo = new T.Group(); halo.position.set(0, .15, -1.1); stage.add(halo); // HUD-Ring wie auf dem Poster
   {
     const arc = (r, t, a, l, m) => { const o = new T.Mesh(new T.TorusGeometry(r, t, 6, 48, l), m); o.rotation.z = a; halo.add(o); return o; };
@@ -4597,9 +4599,8 @@ function createStage(canvas, assets, opt = {}) {
     if (stage.visible) {
       const rise = out(seg(p, 2.55, 3.35)), drop = out(seg(p, 2.75, 3.6)); spin += dt * (.5 + 7 * Math.sin(seg(p, 2.8, 3.9) * Math.PI)); if (still) spin = .4;
       stage.position.y = lift - .05;
-      hand.position.set(0, mix(-4.2, -.62, rise) - (1 - ease(seg(s, 1.6, 2))) * 3, 0); hand.rotation.set(.1 - my * .14, mix(1.5, HR, rise) + mx * .3 + Math.sin(t * .55) * .09, .05 + Math.sin(t * .4) * .02);
-      cd.visible = p > 2.75; const b = Math.sin(t * .9) * .02; cd.position.set(mix(.4, .02, drop), mix(4.4, CD.y, drop) + b, mix(2.2, CD.z, drop));
-      cd.rotation.set(mix(-1.4, CD.r, drop) - my * .16, mix(2.6, .16, drop) + mx * .34 + Math.sin(t * .55) * .09, .16);
+      grip.position.set(.13 * rise, mix(-3.58, 0, rise) - (1 - ease(seg(s, 1.6, 2))) * 3, 0); grip.rotation.set(-my * .1, mix(1.62, GY, rise) + mx * .17 + Math.sin(t * .55) * .06, Math.sin(t * .4) * .02);
+      cd.visible = p > 2.75; { const a = (1 - drop) * 4.4; cd.position.copy(cdPos).addScaledVector(cdUp, a).addScaledVector(cdVor, Math.max(0, a - .5) * .7); } // kommt von vorne oben, das letzte Stueck gleitet sie flach unter den Daumen
       cdM.uniforms.uSpin.value = spin; cdM.uniforms.uSh.value = Math.sin(t * .5) * .7 + mx * 1.5 + p;
       halo.rotation.z = (1 - rise) * 1.6; halo.scale.setScalar(mix(.6, 1, rise));
     }
@@ -4607,7 +4608,7 @@ function createStage(canvas, assets, opt = {}) {
     sparks.position.y = (t * .12) % 1.2;
     R.render(scene, cam);
   }
-  return { resize, render, R, setWords, pendant() { layChain(0, 0); const g = new T.Group(); for (const h of halves) { const m = new T.Mesh(h.geometry, h.material); m.scale.x = h.scale.x; g.add(m); } for (const o of [links, spikes]) { const c = o.clone(); c.instanceMatrix.needsUpdate = true; g.add(c); } return g; }, parts: { words: () => words, scene, cam, logo, core, heart, chain, tunnel, stage, hand, cd, halo, smoke, sparks, shadow, layChain, cdM }, look: (x, y) => { tx = x; ty = y; }, get dpr() { return dpr; }, setDpr(v) { dpr = v; resize(W, Hh); }, dispose: () => R.dispose() };
+  return { resize, render, R, setWords, pendant() { layChain(0, 0); const g = new T.Group(); for (const h of halves) { const m = new T.Mesh(h.geometry, h.material); m.scale.x = h.scale.x; g.add(m); } for (const o of [links, spikes]) { const c = o.clone(); c.instanceMatrix.needsUpdate = true; g.add(c); } return g; }, parts: { words: () => words, scene, cam, logo, core, heart, chain, tunnel, stage, hand, cd, grip, halo, smoke, sparks, shadow, layChain, cdM }, look: (x, y) => { tx = x; ty = y; }, get dpr() { return dpr; }, setDpr(v) { dpr = v; resize(W, Hh); }, dispose: () => R.dispose() };
 }
 </script>
 <script>/* Drehbare 3D-Artikel im Shop. EIN Renderer zeichnet alle sichtbaren Artikel nacheinander und kopiert sie in deren Canvas.
