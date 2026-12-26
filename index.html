@@ -4526,9 +4526,19 @@ function createStage(canvas, assets, opt = {}) {
       c*=.94+.06*sin(r*120.);gl_FragColor=vec4(c,a);
     }`});
   cdM.extensions = {}; const cd = new T.Group(), disc = new T.Mesh(new T.PlaneGeometry(2, 2), cdM); cd.add(disc);
-  const cdR = .78, CD = opt.cd || [-.162, -.019, .62, -.34, .724], GY = opt.gy ?? -.2; cd.scale.setScalar(cdR); grip.add(cd);
+  const cdR = .78, CD = opt.cd || [-.05, .04, .56, -.1, .1], GY = opt.gy ?? 0; cd.scale.setScalar(cdR); grip.add(cd);
   hand.position.set(0, -.62, 0); hand.rotation.set(.1, -.12, .05); cd.rotation.set(CD[3], CD[4], .16); // berechnet: Daumen vor dem Rand, Finger dahinter, kein Schnitt
-  const cdPos = new V3(CD[0], CD[1], CD[2]), cdUp = new V3(-.523, .853, 0).applyEuler(cd.rotation), cdVor = new V3(0, 0, 1).applyEuler(cd.rotation);
+  const cdPos = new V3(CD[0], CD[1], CD[2]), cdUp = new V3(-.199, .98, 0).applyEuler(cd.rotation), cdVor = new V3(0, 0, 1).applyEuler(cd.rotation);
+  { // Daumen biegt sich um den CD-Rand: weicht in Hoehe der Scheibe nach aussen aus und greift vorne drueber
+    const sm = (x, a, b) => { const q = Math.min(1, Math.max(0, (x - a) / (b - a))); return q * q * (3 - 2 * q); };
+    hand.updateMatrix(); const toCd = new T.Matrix4().makeRotationFromEuler(cd.rotation).setPosition(cdPos).invert().multiply(hand.matrix), back = toCd.clone().invert(), a = handG.attributes.position, v = new V3();
+    for (let i = 0; i < a.count; i++) {
+      v.fromBufferAttribute(a, i).applyMatrix4(toCd); const w = sm(v.x * .8 - v.y * .6, .3, .55); if (!w) continue;
+      const z = v.z, k = .15 * w * (z < .03 ? Math.exp(-(((z - .03) / .4) ** 2)) : 1 - sm(z, .03, .19));
+      v.x += k * .8; v.y -= k * .6; v.z += .05 * w * sm(z, -.1, .2); v.applyMatrix4(back); a.setXYZ(i, v.x, v.y, v.z);
+    }
+    handG.computeVertexNormals();
+  }
   const halo = new T.Group(); halo.position.set(0, .15, -1.1); stage.add(halo); // HUD-Ring wie auf dem Poster
   {
     const arc = (r, t, a, l, m) => { const o = new T.Mesh(new T.TorusGeometry(r, t, 6, 48, l), m); o.rotation.z = a; halo.add(o); return o; };
@@ -4599,8 +4609,8 @@ function createStage(canvas, assets, opt = {}) {
     if (stage.visible) {
       const rise = out(seg(p, 2.55, 3.35)), drop = out(seg(p, 2.75, 3.6)); spin += dt * (.5 + 7 * Math.sin(seg(p, 2.8, 3.9) * Math.PI)); if (still) spin = .4;
       stage.position.y = lift - .05;
-      grip.position.set(.13 * rise, mix(-3.58, 0, rise) - (1 - ease(seg(s, 1.6, 2))) * 3, 0); grip.rotation.set(-my * .1, mix(1.62, GY, rise) + mx * .17 + Math.sin(t * .55) * .06, Math.sin(t * .4) * .02);
-      cd.visible = p > 2.75; { const a = (1 - drop) * 4.4; cd.position.copy(cdPos).addScaledVector(cdUp, a).addScaledVector(cdVor, Math.max(0, a - .5) * .7); } // kommt von vorne oben, das letzte Stueck gleitet sie flach unter den Daumen
+      grip.position.set(.05 * rise, mix(-3.58, 0, rise) - (1 - ease(seg(s, 1.6, 2))) * 3, 0); grip.rotation.set(-my * .1, mix(1.62, GY, rise) + mx * .17 + Math.sin(t * .55) * .06, Math.sin(t * .4) * .02);
+      cd.visible = p > 2.75; { const a = (1 - drop) * 4.4; cd.position.copy(cdPos).addScaledVector(cdUp, a).addScaledVector(cdVor, Math.max(0, a - .45) * .7); } // kommt von vorne oben, das letzte Stueck gleitet sie flach unter den Daumen
       cdM.uniforms.uSpin.value = spin; cdM.uniforms.uSh.value = Math.sin(t * .5) * .7 + mx * 1.5 + p;
       halo.rotation.z = (1 - rise) * 1.6; halo.scale.setScalar(mix(.6, 1, rise));
     }
