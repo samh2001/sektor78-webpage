@@ -128,7 +128,7 @@ function createShop3D({ logo, heartSrc, fromStage, calm }) {
   /* ---------- Anzeige ---------- */
   const views = new Set(); let on = false, last = 0, tick = 0, slow = 0, n = 0, q = 2;
   const io = new IntersectionObserver(es => { es.forEach(e => { const v = [...views].find(v => v.el === e.target); if (v) v.seen = e.isIntersecting; }); wake(); }, { rootMargin: '60px 0px' });
-  function add(el, p, big) { const v = { el, p, big, c: el.querySelector('canvas'), a: -.32, s: 0, y: 0, seen: false, i: views.size }; views.add(v); io.observe(el); if (el.hasAttribute('data-dreh')) grab(v); }
+  function add(el, p, big) { const v = { el, p, big, c: el.querySelector('canvas'), a: -.32, turn: !big && !!el.closest('#p-shop'), s: 0, y: 0, seen: false, i: views.size }; views.add(v); io.observe(el); if (el.hasAttribute('data-dreh')) grab(v); }
   function grab(v) {
     let id = null, x = 0, y = 0, x0 = 0; const el = v.el;
     el.addEventListener('pointerdown', e => { if (e.button) return; id = e.pointerId; x = x0 = e.clientX; y = e.clientY; v.hold = true; });
@@ -138,19 +138,20 @@ function createShop3D({ logo, heartSrc, fromStage, calm }) {
   }
   const live = () => { for (const v of views) if (!v.el.isConnected) { io.unobserve(v.el); views.delete(v); } const a = [...views].filter(v => v.seen), b = a.filter(v => v.big); return b.length ? b : a; };
   function wake() { if (!on && !document.hidden && live().length) { on = true; last = 0; requestAnimationFrame(frame); } }
-  let bw = 0, bh = 0; const still = v => calm || !v.big;
+  let bw = 0, bh = 0; const still = v => calm || !(v.big || v.turn); // Shop-Uebersicht dreht ganz langsam, Startseite steht
   addEventListener('resize', () => { views.forEach(v => v.dirty = true); wake(); });
   function frame(now) {
     const L = document.hidden ? [] : live(); if (!L.length || L.every(v => still(v) && v.drawn && !v.dirty)) { on = false; return; } requestAnimationFrame(frame);
-    const big = L[0].big; if (!big && (tick++ & 1)) return; const dt = last ? Math.min(.06, (now - last) / 1000) : .016; if (last && now - last < 250) { slow += now - last; if (++n === 30) { if (slow / n > (big ? 24 : 45) && q > 1) q = Math.max(1, q - .35); slow = n = 0; } } last = now;
+    const big = L[0].big; if (!big && (tick++ & 1)) return; const dt = last ? Math.min(.06, (now - last) / 1000) : .016; if (last && now - last < 250) { slow += now - last; if (++n === 30) { if (slow / n > (big ? 24 : 45) && q > 1) q = Math.max(big ? 1 : 1.35, q - .35); slow = n = 0; } } last = now;
     const t = now / 1000; holo.value = t * .12;
     const sz = L.map(v => [Math.round(v.el.clientWidth * Math.min(q, devicePixelRatio || 1)), Math.round(v.el.clientHeight * Math.min(q, devicePixelRatio || 1))]), W = Math.max(...sz.map(s => s[0])), H = Math.max(...sz.map(s => s[1])); if (W > bw || H > bh) { bw = Math.max(bw, W); bh = Math.max(bh, H); R.setSize(bw, bh, false); }
     L.forEach((v, i) => {
       const o = get(v.p), [w, h] = sz[i]; if (!o || !w) return; const fix = still(v); if (fix && v.drawn && !v.dirty) return;
-      if (!v.hold && !fix) { v.s *= Math.exp(-dt * 2.2); v.a += dt * ((Math.cos(v.a) > .35 ? .5 : /sticker|poster/.test(v.p.model) ? 3.2 : 1) + v.s); v.y *= Math.exp(-dt * 1.5); }
-      const flat = /sticker|poster/.test(v.p.model), b = v.t0 ||= t, e = fix ? 1 : 1 - (1 - Math.min(1, (t - b) / .9)) ** 3; // faehrt drehend rein
-      o.visible = true; o.rotation.set(v.y + (flat ? 0 : .06), v.a - (1 - e) * 1.4, 0); const y0 = o.position.y; o.position.y = y0 + (fix ? 0 : Math.sin(t * 1.3 + v.i) * .025); o.scale.setScalar(.6 + .4 * e);
-      if (v.p.model === 'stickerpack') o.children.forEach((s, k) => { s.rotation.y = fix ? 0 : Math.sin(t * .9 + k * 1.7) * .3; s.rotation.z = s.userData.r + (fix ? 0 : Math.sin(t * .7 + k) * .04); });
+      if (v.turn) { if (!fix) v.a = /sticker|poster/.test(v.p.model) ? Math.sin((v.w = (v.w || -.6) + dt * .28)) * .55 : v.a + dt * .15; }
+      else if (!v.hold && !fix) { v.s *= Math.exp(-dt * 2.2); v.a += dt * ((Math.cos(v.a) > .35 ? .5 : /sticker|poster/.test(v.p.model) ? 3.2 : 1) + v.s); v.y *= Math.exp(-dt * 1.5); }
+      const flat = /sticker|poster/.test(v.p.model), b = v.t0 ||= t, e = !v.big ? 1 : 1 - (1 - Math.min(1, (t - b) / .9)) ** 3; // faehrt drehend rein
+      o.visible = true; o.rotation.set(v.y + (flat ? 0 : .06), v.a - (1 - e) * 1.4, 0); const y0 = o.position.y; o.position.y = y0 + (!v.big ? 0 : Math.sin(t * 1.3 + v.i) * .025); o.scale.setScalar(.6 + .4 * e);
+      if (v.p.model === 'stickerpack') o.children.forEach((s, k) => { s.rotation.y = !v.big ? 0 : Math.sin(t * .9 + k * 1.7) * .3; s.rotation.z = s.userData.r + (!v.big ? 0 : Math.sin(t * .7 + k) * .04); });
       floor.scale.setScalar(.9 + .1 * e); cam.aspect = w / h; cam.position.z = 4.5 * Math.max(1, .86 / cam.aspect); cam.updateProjectionMatrix();
       R.setViewport(0, 0, w, h); R.setScissor(0, 0, w, h); R.setScissorTest(true); R.render(scene, cam); o.visible = false; o.position.y = y0;
       if (v.c.width !== w || v.c.height !== h) { v.c.width = w; v.c.height = h; } const x = v.c.getContext('2d'); x.clearRect(0, 0, w, h); x.drawImage(R.domElement, 0, bh - h, w, h, 0, 0, w, h); v.dirty = false; if (!v.drawn) { v.drawn = true; v.el.classList.add('da'); }

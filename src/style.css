@@ -80,15 +80,12 @@ a{color:inherit}img{display:block;max-width:100%}h1,h2,h3,p,ul,ol,dl,dd,figure{m
  @keyframes n3l{from{transform:translateX(-70%);opacity:0}to{transform:none;opacity:1}}@keyframes n3r{from{transform:translateX(70%);opacity:0}to{transform:none;opacity:1}}
  .sec h2{animation:ab linear both;animation-timeline:view();animation-range:entry 0% cover 34%}
  @keyframes ab{from{transform:translateX(60%)}to{transform:none}}
- .stripw{overflow:clip}
- .strip.a{animation:sa linear both;animation-timeline:view()}.strip.b{animation:sb linear both;animation-timeline:view()}
- @keyframes sa{from{transform:translateX(4%)}to{transform:translateX(-34%)}}@keyframes sb{from{transform:translateX(-34%)}to{transform:translateX(4%)}}
  .top img{animation:px linear both;animation-timeline:scroll(nearest);animation-range:0 60vh}
  @keyframes px{to{transform:translateY(22%) scale(1.06);opacity:.25}}}}
-.stripw{overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}.stripw::-webkit-scrollbar{display:none}
-.strip{display:flex;gap:8px;width:max-content;margin-bottom:8px;will-change:transform}
-.strip button{flex:none}.strip img{height:min(40vw,220px);width:auto;object-fit:cover}
-.goods{gap:12px;padding:0 var(--pad) 8px;scroll-padding:var(--pad)}.goods>li{flex:0 0 min(46vw,220px);scroll-snap-align:start}
+.stripw{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}.stripw::-webkit-scrollbar{display:none}
+.strip{display:flex;gap:8px;width:max-content;padding:0 var(--pad) 8px}
+.strip button{flex:none}.strip img,.goods img{pointer-events:none;-webkit-user-drag:none;-webkit-touch-callout:none}.strip img{display:block;height:min(40vw,220px);width:auto;object-fit:cover}
+.goods{scroll-snap-type:none;gap:12px;padding:0 var(--pad) 8px;scroll-padding:var(--pad)}.goods>li{flex:0 0 min(46vw,220px);scroll-snap-align:start}
 
 /* Knopf */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:50px;padding:0 24px;clip-path:var(--cut);background:linear-gradient(180deg,#fff 4%,#dfe2e6 38%,#8f9299 50%,#b9bcc2 60%,#f4f5f7 92%);color:#08080a;font-family:Sektor,Saira;font-size:13px;letter-spacing:.02em;text-transform:uppercase;text-decoration:none;transition:transform .15s,filter .15s}
