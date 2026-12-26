@@ -374,9 +374,9 @@ async function start3d() {
     addEventListener('pointermove', e => { if (e.pointerType === 'mouse') st?.look(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight * 2 - 1)); });
     // Neigung: nur Bewegungen zaehlen. Die aktuelle Haltung wird schnell zur neuen Mitte, damit nichts versetzt stehen bleibt
     let b0 = null, g0 = 0, t0 = 0, ruhe; addEventListener('deviceorientation', e => {
-      if (e.gamma == null || e.beta == null) return; const n = performance.now(), k = 1 - Math.exp(-(n - t0) / 2200); t0 = n;
+      if (e.gamma == null || e.beta == null) return; const n = performance.now(), k = 1 - Math.exp(-(n - t0) / 3500); t0 = n;
       if (b0 == null || Math.abs(e.gamma - g0) > 50 || Math.abs(e.beta - b0) > 50) { b0 = e.beta; g0 = e.gamma; } else { b0 += (e.beta - b0) * k; g0 += (e.gamma - g0) * k; }
-      st?.look(clamp((e.gamma - g0) / 18, -1, 1), clamp((b0 - e.beta) / 18, -1, 1)); clearTimeout(ruhe); ruhe = setTimeout(() => { b0 = null; st?.look(0, 0); }, 500);
+      st?.look(clamp((e.gamma - g0) / 30, -1, 1), clamp((b0 - e.beta) / 30, -1, 1)); clearTimeout(ruhe); ruhe = setTimeout(() => { b0 = null; st?.look(0, 0); }, 500);
     });
   } catch (err) { console.warn('3D nicht verfügbar', err); st = null; still(); }
 }

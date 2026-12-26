@@ -278,7 +278,7 @@ function createStage(canvas, assets, opt = {}) {
   const sparks = new T.Points(pg, new T.PointsMaterial({ map: soft, color: 0xff5a3a, size: .06, transparent: true, blending: T.AdditiveBlending, depthWrite: false, fog: false })); sparks.frustumCulled = false; scene.add(sparks);
 
   /* ---------- Ablauf ---------- */
-  let W = 1, Hh = 1, d0 = 7, d1 = 5, lift = 0, dpr = Math.min(window.devicePixelRatio || 1, opt.dpr || 2), tx = 0, ty = 0, mx = 0, my = 0, spin = 0, lp = 0;
+  let W = 1, Hh = 1, d0 = 7, d1 = 5, lift = 0, dpr = Math.min(window.devicePixelRatio || 1, opt.dpr || 2), tx = 0, ty = 0, ux = 0, uy = 0, mx = 0, my = 0, spin = 0, lp = 0;
   let vis = 1;
   function resize(w, h) {
     W = w; Hh = h; R.setPixelRatio(dpr); R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); vis = 2 * Math.tan(cam.fov * Math.PI / 360);
@@ -287,7 +287,7 @@ function createStage(canvas, assets, opt = {}) {
   }
   function render(s, time, intro = 1, still) {
     const p = oldP(s), t = still ? 0 : time, dt = Math.min(.05, Math.max(0, t - lp)); lp = t;
-    { const k = 1 - Math.exp(-dt * 5.5); mx += (tx - mx) * k; my += (ty - my) * k; }
+    { const k = 1 - Math.exp(-dt * 3.2); ux += (tx - ux) * k; uy += (ty - uy) * k; mx += (ux - mx) * k; my += (uy - my) * k; }
     /* Kamera */
     const go = seg(s, .45, 2.45), fly = go < .5 ? 2 * go * go : 1 - 2 * (1 - go) ** 2, i0 = out(intro);
     cam.position.set(0, 0, mix(d0 - .55 * ease(seg(p, 0, 1)) + (1 - i0) * 1.6, HZ + d1, fly)); cam.rotation.set(0, 0, Math.sin(go * Math.PI) * .46);
@@ -304,15 +304,15 @@ function createStage(canvas, assets, opt = {}) {
       g.position.set(g.userData.x * (1 + fl * 2.2) + (1 - a) * d * 2.6, fl * (d * 1.5) + (1 - a) * d * .3, fl * (d0 - .3) * (.8 + .06 * i) + (1 - a) * 1.5);
       g.rotation.set(fl * d * 1.1, (1 - a) * d * 2.2 + fl * side * .22, fl * side * .1);
     });
-    logo.rotation.y = mx * .12 + Math.sin(t * .6) * .025; logo.rotation.x = -my * .1;
+    logo.rotation.y = mx * .08 + Math.sin(t * .6) * .025; logo.rotation.x = -my * .06;
     /* Herz */
     core.visible = cz > -3; const nb = mix(.42, 1, ease(seg(p, .6, 1.6))) * ease(seg(intro, .2, .7)) * strom; neonT.color.setRGB(nb, .085 * nb, .045 * nb); glowM.color.setScalar(nb);
     if (core.visible) {
       const sp1 = ease(seg(p, .1, 1.25)), op = ease(seg(p, 1.12, 1.72));
-      heart.rotation.y = sp1 * Math.PI * 2 + mx * .55 + Math.sin(t * .5) * .09; heart.rotation.x = -my * .34;
+      heart.rotation.y = sp1 * Math.PI * 2 + mx * .3 + Math.sin(t * .5) * .09; heart.rotation.x = -my * .18;
       halves[0].position.x = op * 2.1; halves[1].position.x = -op * 2.1; halves[0].rotation.y = op * 1.1; halves[1].rotation.y = -op * 1.1;
       const pulse = 1 + Math.max(0, Math.sin(t * 4.6)) ** 12 * .018; heart.scale.setScalar(pulse * mix(.7, 1, out(seg(intro, .25, .9))));
-      chain.rotation.x = -my * .2; chain.rotation.y = mx * .32 + Math.sin(t * .5) * .05 - sp1 * .5 * (1 - op); chain.scale.setScalar(mix(1.9, 1, out(seg(intro, .35, 1))));
+      chain.rotation.x = -my * .11; chain.rotation.y = mx * .18 + Math.sin(t * .5) * .05 - sp1 * .5 * (1 - op); chain.scale.setScalar(mix(1.9, 1, out(seg(intro, .35, 1))));
       layChain(t * .035 + p * .8, inn(seg(p, .75, 1.7)) * 1.6);
       drips.forEach(d => { d.visible = op < .02; d.scale.set(1, d.userData.l * (.8 + .2 * Math.sin(t * d.userData.f + d.userData.o)) * out(seg(intro, .6, 1)) * (1 - seg(p, .3, .8)) + .001, 1); });
       glow1.material.opacity = 1 - op;
