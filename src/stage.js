@@ -176,7 +176,7 @@ function createStage(canvas, assets, opt = {}) {
     const q = 900 / assets.logo.w; x.translate(62, 192 + 350 * q); x.scale(q, -q); x.fillStyle = '#000';
     for (const [b, c, dy] of [[70, 'rgba(0,0,0,1)', 14], [26, 'rgba(0,0,0,1)', 8], [10, 'rgba(120,4,0,1)', 5]]) { x.shadowColor = c; x.shadowBlur = b; x.shadowOffsetY = dy; for (const g of assets.logo.g) { x.beginPath(); for (const h of g.c) { h.forEach((a, i) => i ? x.lineTo(a[0] + g.x, a[1]) : x.moveTo(a[0] + g.x, a[1])); x.closePath(); } x.fill('evenodd'); } }
     const tex = new T.CanvasTexture(cv); tex.colorSpace = T.SRGBColorSpace; shadow = new T.Mesh(new T.PlaneGeometry(1024 / 900 * 2.62, 384 / 900 * 2.62), new T.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, fog: false, toneMapped: false })); shadow.position.z = -.1; logo.add(shadow);
-    logo.position.set(.03, .02, .98); scene.add(logo);
+    logo.position.set(.03, .13, .98); logo.scale.setScalar(.96); scene.add(logo);
   }
 
   /* ---------- Woerter aus der Tunnelmitte (haengen an der Kamera) ---------- */
