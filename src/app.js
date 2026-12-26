@@ -372,7 +372,12 @@ async function start3d() {
     [2.9, 2.03, 1.57, 1.11, .6].forEach(p => st.render(p, 0, 1)); st.render(0, 0, intro);  // Shader vorab bauen, damit nichts ruckelt
     cv.addEventListener('webglcontextlost', e => { e.preventDefault(); st = null; still(); });
     addEventListener('pointermove', e => { if (e.pointerType === 'mouse') st?.look(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight * 2 - 1)); });
-    let b0 = null; addEventListener('deviceorientation', e => { if (e.gamma == null) return; b0 = b0 == null ? e.beta : b0 + (e.beta - b0) * .02; st?.look(clamp(e.gamma / 28, -1, 1), clamp((b0 - e.beta) / 24, -1, 1)); });
+    // Neigung: nur Bewegungen zaehlen. Die aktuelle Haltung wird schnell zur neuen Mitte, damit nichts versetzt stehen bleibt
+    let b0 = null, g0 = 0, t0 = 0, ruhe; addEventListener('deviceorientation', e => {
+      if (e.gamma == null || e.beta == null) return; const n = performance.now(), k = 1 - Math.exp(-(n - t0) / 900); t0 = n;
+      if (b0 == null || Math.abs(e.gamma - g0) > 50 || Math.abs(e.beta - b0) > 50) { b0 = e.beta; g0 = e.gamma; } else { b0 += (e.beta - b0) * k; g0 += (e.gamma - g0) * k; }
+      st?.look(clamp((e.gamma - g0) / 28, -1, 1), clamp((b0 - e.beta) / 24, -1, 1)); clearTimeout(ruhe); ruhe = setTimeout(() => { b0 = null; st?.look(0, 0); }, 500);
+    });
   } catch (err) { console.warn('3D nicht verfügbar', err); st = null; still(); }
 }
 const still = () => { cv.hidden = true; $('.stage').classList.add('flat'); if (!$('.still')) cv.insertAdjacentHTML('afterend', `<img class="still" src="${ASSETS.img.fallback}" alt="">`); intro = 1; pg.addEventListener('scroll', () => { P = target(); overlay(); }, { passive: true }); $('.motto').insertAdjacentHTML('afterend', `<div style="top:14%;padding:0 24px" class="lg">${LOGO.replace('<svg', '<svg fill="url(#chr)"')}</div>`); overlay(true); };

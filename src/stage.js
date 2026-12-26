@@ -290,7 +290,7 @@ function createStage(canvas, assets, opt = {}) {
     mx += (tx - mx) * .06; my += (ty - my) * .06;
     /* Kamera */
     const go = seg(s, .45, 2.45), fly = go < .5 ? 2 * go * go : 1 - 2 * (1 - go) ** 2, i0 = out(intro);
-    cam.position.set(mx * .25, my * .18, mix(d0 - .55 * ease(seg(p, 0, 1)) + (1 - i0) * 1.6, HZ + d1, fly)); cam.rotation.set(0, 0, Math.sin(go * Math.PI) * .46);
+    cam.position.set(mx * .1, my * .1, mix(d0 - .55 * ease(seg(p, 0, 1)) + (1 - i0) * 1.6, HZ + d1, fly)); cam.rotation.set(0, 0, Math.sin(go * Math.PI) * .46);
     const cz = cam.position.z, rot = s * 1.5 + mx * .6 + Math.sin(t * .32) * .22 + (1 - i0) * 2.4, swp = ((t * .85) % 5.2) - 2.6;
     scene.environmentRotation.set(0, p * .9 + mx * .5 + Math.sin(t * .35) * .16 + (1 - i0) * 2.4, 0); scene.environmentIntensity = mix(.02, 1, ease(seg(intro, .1, .8)));
     logoM.uniforms.uRot.value = rot; logoM.uniforms.uSweep.value = swp;
