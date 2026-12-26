@@ -287,7 +287,7 @@ function createStage(canvas, assets, opt = {}) {
   }
   function render(s, time, intro = 1, still) {
     const p = oldP(s), t = still ? 0 : time, dt = Math.min(.05, Math.max(0, t - lp)); lp = t;
-    mx += (tx - mx) * .035; my += (ty - my) * .035;
+    { const k = 1 - Math.exp(-dt * 5.5); mx += (tx - mx) * k; my += (ty - my) * k; }
     /* Kamera */
     const go = seg(s, .45, 2.45), fly = go < .5 ? 2 * go * go : 1 - 2 * (1 - go) ** 2, i0 = out(intro);
     cam.position.set(0, 0, mix(d0 - .55 * ease(seg(p, 0, 1)) + (1 - i0) * 1.6, HZ + d1, fly)); cam.rotation.set(0, 0, Math.sin(go * Math.PI) * .46);
@@ -304,15 +304,15 @@ function createStage(canvas, assets, opt = {}) {
       g.position.set(g.userData.x * (1 + fl * 2.2) + (1 - a) * d * 2.6, fl * (d * 1.5) + (1 - a) * d * .3, fl * (d0 - .3) * (.8 + .06 * i) + (1 - a) * 1.5);
       g.rotation.set(fl * d * 1.1, (1 - a) * d * 2.2 + fl * side * .22, fl * side * .1);
     });
-    logo.rotation.y = mx * .16 + Math.sin(t * .6) * .025; logo.rotation.x = -my * .1;
+    logo.rotation.y = mx * .12 + Math.sin(t * .6) * .025; logo.rotation.x = -my * .1;
     /* Herz */
     core.visible = cz > -3; const nb = mix(.42, 1, ease(seg(p, .6, 1.6))) * ease(seg(intro, .2, .7)) * strom; neonT.color.setRGB(nb, .085 * nb, .045 * nb); glowM.color.setScalar(nb);
     if (core.visible) {
       const sp1 = ease(seg(p, .1, 1.25)), op = ease(seg(p, 1.12, 1.72));
-      heart.rotation.y = sp1 * Math.PI * 2 + mx * .35 + Math.sin(t * .5) * .09; heart.rotation.x = -my * .2;
+      heart.rotation.y = sp1 * Math.PI * 2 + mx * .55 + Math.sin(t * .5) * .09; heart.rotation.x = -my * .34;
       halves[0].position.x = op * 2.1; halves[1].position.x = -op * 2.1; halves[0].rotation.y = op * 1.1; halves[1].rotation.y = -op * 1.1;
       const pulse = 1 + Math.max(0, Math.sin(t * 4.6)) ** 12 * .018; heart.scale.setScalar(pulse * mix(.7, 1, out(seg(intro, .25, .9))));
-      chain.rotation.y = mx * .2 + Math.sin(t * .5) * .05 - sp1 * .5 * (1 - op); chain.scale.setScalar(mix(1.9, 1, out(seg(intro, .35, 1))));
+      chain.rotation.x = -my * .2; chain.rotation.y = mx * .32 + Math.sin(t * .5) * .05 - sp1 * .5 * (1 - op); chain.scale.setScalar(mix(1.9, 1, out(seg(intro, .35, 1))));
       layChain(t * .035 + p * .8, inn(seg(p, .75, 1.7)) * 1.6);
       drips.forEach(d => { d.visible = op < .02; d.scale.set(1, d.userData.l * (.8 + .2 * Math.sin(t * d.userData.f + d.userData.o)) * out(seg(intro, .6, 1)) * (1 - seg(p, .3, .8)) + .001, 1); });
       glow1.material.opacity = 1 - op;
@@ -340,5 +340,5 @@ function createStage(canvas, assets, opt = {}) {
     sparks.position.y = (t * .12) % 1.2;
     R.render(scene, cam);
   }
-  return { resize, render, R, setWords, pendant() { layChain(0, 0); const g = new T.Group(); for (const h of halves) { const m = new T.Mesh(h.geometry, h.material); m.scale.x = h.scale.x; g.add(m); } for (const o of [links, spikes]) { const c = o.clone(); c.instanceMatrix.needsUpdate = true; g.add(c); } return g; }, parts: { words: () => words, scene, cam, logo, core, heart, chain, tunnel, stage, hand, cd, halo, smoke, sparks, shadow, layChain, cdM }, look: (x, y) => { tx = x * .25; ty = y * .25; }, get dpr() { return dpr; }, setDpr(v) { dpr = v; resize(W, Hh); }, dispose: () => R.dispose() };
+  return { resize, render, R, setWords, pendant() { layChain(0, 0); const g = new T.Group(); for (const h of halves) { const m = new T.Mesh(h.geometry, h.material); m.scale.x = h.scale.x; g.add(m); } for (const o of [links, spikes]) { const c = o.clone(); c.instanceMatrix.needsUpdate = true; g.add(c); } return g; }, parts: { words: () => words, scene, cam, logo, core, heart, chain, tunnel, stage, hand, cd, halo, smoke, sparks, shadow, layChain, cdM }, look: (x, y) => { tx = x; ty = y; }, get dpr() { return dpr; }, setDpr(v) { dpr = v; resize(W, Hh); }, dispose: () => R.dispose() };
 }
