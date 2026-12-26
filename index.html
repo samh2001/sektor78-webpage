@@ -48,7 +48,7 @@ a{color:inherit}img{display:block;max-width:100%}h1,h2,h3,p,ul,ol,dl,dd,figure{m
 #ind::after{content:"";position:absolute;inset:0;background:radial-gradient(60% 80% at 50% 0,rgba(255,52,30,.36),transparent)}
 
 /* Startseite: 3D-Fahrt */
-.story{height:470vh;height:470dvh;position:relative}
+.story{height:520vh;height:520dvh;position:relative}
 .stage{position:sticky;top:0;height:100vh;height:100dvh;overflow:hidden;background:#000}
 .stage canvas,.stage .still{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover}
 .stage>div,.stage>p{position:absolute;left:0;right:0}
@@ -5134,7 +5134,7 @@ function wake() { if (!running && st && seen()) { running = true; last = 0; requ
 function frame(now) {
   if (!seen()) { running = false; return; } requestAnimationFrame(frame);
   const dt = last ? now - last : 16; last = now; t0 += Math.min(dt, 50) / 1000; if (intro < 1) intro = Math.min(1, intro + Math.min(dt, 50) / 2100);
-  { const m = dt * .0015; P += clamp((target() - P) * (1 - Math.exp(-dt / 130)), -m, m); } // weich folgen, auch bei schnellen Wischern nie rasen
+  { const m = dt * .0013; P += clamp((target() - P) * (1 - Math.exp(-dt / 130)), -m, m); } // weich folgen, auch bei schnellen Wischern nie rasen
   if (Math.abs(target() - P) < 5e-4) P = target();
   st.render(calm ? calmP() : P, t0, intro, calm); overlay();
   if (intro === 1 && dt < 200) { slow += dt; if (++n === 40) { if (slow / n > 21.500 && st.dpr > 1) st.setDpr(Math.max(1, st.dpr * .8)); slow = n = 0; } } // zu langsam? Aufloesung runter

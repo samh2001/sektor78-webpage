@@ -38,7 +38,7 @@ a{color:inherit}img{display:block;max-width:100%}h1,h2,h3,p,ul,ol,dl,dd,figure{m
 #ind::after{content:"";position:absolute;inset:0;background:radial-gradient(60% 80% at 50% 0,rgba(255,52,30,.36),transparent)}
 
 /* Startseite: 3D-Fahrt */
-.story{height:470vh;height:470dvh;position:relative}
+.story{height:520vh;height:520dvh;position:relative}
 .stage{position:sticky;top:0;height:100vh;height:100dvh;overflow:hidden;background:#000}
 .stage canvas,.stage .still{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover}
 .stage>div,.stage>p{position:absolute;left:0;right:0}

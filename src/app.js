@@ -360,7 +360,7 @@ function wake() { if (!running && st && seen()) { running = true; last = 0; requ
 function frame(now) {
   if (!seen()) { running = false; return; } requestAnimationFrame(frame);
   const dt = last ? now - last : 16; last = now; t0 += Math.min(dt, 50) / 1000; if (intro < 1) intro = Math.min(1, intro + Math.min(dt, 50) / 2100);
-  { const m = dt * .0015; P += clamp((target() - P) * (1 - Math.exp(-dt / 130)), -m, m); } // weich folgen, auch bei schnellen Wischern nie rasen
+  { const m = dt * .0013; P += clamp((target() - P) * (1 - Math.exp(-dt / 130)), -m, m); } // weich folgen, auch bei schnellen Wischern nie rasen
   if (Math.abs(target() - P) < 5e-4) P = target();
   st.render(calm ? calmP() : P, t0, intro, calm); overlay();
   if (intro === 1 && dt < 200) { slow += dt; if (++n === 40) { if (slow / n > 21.500 && st.dpr > 1) st.setDpr(Math.max(1, st.dpr * .8)); slow = n = 0; } } // zu langsam? Aufloesung runter
