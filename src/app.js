@@ -360,7 +360,7 @@ function wake() { if (!running && st && seen()) { running = true; last = 0; requ
 function frame(now) {
   if (!seen()) { running = false; return; } requestAnimationFrame(frame);
   const dt = last ? now - last : 16; last = now; t0 += Math.min(dt, 50) / 1000; if (intro < 1) intro = Math.min(1, intro + Math.min(dt, 50) / 2100);
-  { const m = dt * .0013; P += clamp((target() - P) * (1 - Math.exp(-dt / 130)), -m, m); } // weich folgen, auch bei schnellen Wischern nie rasen
+  { const m = Math.min(dt, 60) * .00065; P += clamp((target() - P) * (1 - Math.exp(-dt / 130)), -m, m); } // weich folgen, auch bei schnellen Wischern nie rasen
   if (Math.abs(target() - P) < 5e-4) P = target();
   st.render(calm ? calmP() : P, t0, intro, calm); overlay();
   if (intro === 1 && dt < 200) { slow += dt; if (++n === 40) { if (slow / n > 21.500 && st.dpr > 1) st.setDpr(Math.max(1, st.dpr * .8)); slow = n = 0; } } // zu langsam? Aufloesung runter
@@ -382,7 +382,7 @@ async function start3d() {
 }
 const still = () => { cv.hidden = true; $('.stage').classList.add('flat'); if (!$('.still')) cv.insertAdjacentHTML('afterend', `<img class="still" src="${ASSETS.img.fallback}" alt="">`); intro = 1; pg.addEventListener('scroll', () => { P = target(); overlay(); }, { passive: true }); $('.motto').insertAdjacentHTML('afterend', `<div style="top:14%;padding:0 24px" class="lg">${LOGO.replace('<svg', '<svg fill="url(#chr)"')}</div>`); overlay(true); };
 // Beim naechsten Event ist erst mal Schluss: Alles darunter (#rest) geht auf, sobald die Seite dort still steht. So rutscht kein Wisch vorbei.
-let finger = false, ht = 0; const auf = v => pg.classList.toggle('auf', v), settle = () => { if (!finger && pg.scrollTop >= sH - vH - 2) auf(true); }, later = () => { clearTimeout(ht); ht = setTimeout(settle, 140); };
+let finger = false, ht = 0; const auf = v => pg.classList.toggle('auf', v), settle = () => { if (finger || pg.scrollTop < sH - vH - 2) return; if (st && !calm && running && P < STAGE_END - .12) return later(); auf(true); }, later = () => { clearTimeout(ht); ht = setTimeout(settle, 140); };
 pg.addEventListener('scroll', () => { wake(); if (pg.scrollTop < sH - vH * 1.5) auf(false); later(); }, { passive: true });
 pg.addEventListener('touchstart', () => { settle(); finger = true; }, { passive: true });
 for (const t of ['touchend', 'touchcancel']) pg.addEventListener(t, e => { finger = e.touches.length > 0; later(); }, { passive: true });
